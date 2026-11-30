@@ -1,0 +1,193 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath} % Official IEEE standard: Times New Roman for text and mathematics
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{microtype}
+
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\begin{document}
+
+\title{An Extractive-Abstractive Text Summarization Framework Integrating Vector Semantics and Sequence-to-Sequence Transformers}
+
+% Author Layout: Students and Faculty Guide with balanced two-column alignment
+\author{
+    \IEEEauthorblockN{
+        Aditya D Revankar, Koushik Bhat,\\
+        Mateenkhan Biradar, Zahid Rashid Bhat
+    }
+    \IEEEauthorblockA{
+        \textit{Undergraduate Scholars} \\
+        \textit{Department of Computer Science Engineering} \\
+        \textit{SDM College Engineering And Technology}\\
+        Dharwad, Karnataka, India
+    }
+    \and
+    \IEEEauthorblockN{
+        Prof. Radhika Amashi
+    }
+    \IEEEauthorblockA{
+        \textit{Faculty Mentor / Guide} \\
+        \textit{Department of Computer Science Engineering} \\
+        \textit{SDM College Engineering And Technology}\\
+        Dharwad, Karnataka, India
+    }
+}
+
+\maketitle
+
+\begin{abstract}
+The exponential expansion of digital textual data has amplified the necessity for automated text summarization systems capable of distilling salient information while preserving underlying semantic coherence. This paper presents an integrated, multi-paradigm Natural Language Processing (NLP) text summarization framework combining foundational statistical methods, high-dimensional vector spaces, and neural sequence-to-sequence architectures. The system encompasses: (i) rule-based lexical preprocessing and n-gram statistical language modeling, (ii) high-dimensional Term Frequency-Inverse Document Frequency (TF-IDF) representation evaluated via document centroid cosine similarity, (iii) dynamic programming-based string disparity metric analysis using the Wagner-Fischer minimum edit distance, and (iv) abstractive sequence-to-sequence summarization leveraging multi-head self-attention transformers (DistilBART-CNN-12-6). Experimental evaluations demonstrate that the extractive centroid model achieves an $80.25\%$ information reduction and an $83.33\%$ sentence compression ratio while retaining core topical assertions, reducing estimated human reading time from 95.7 seconds to 18.9 seconds. A modular, decoupled full-stack architecture is realized via a Flask REST application server and an interactive asynchronous diagnostic dashboard.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Natural Language Processing, Text Summarization, TF-IDF Vector Space, N-Gram Modeling, Minimum Edit Distance, Sequence-to-Sequence Transformers.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Natural Language Processing (NLP) operates at the intersection of computational linguistics, artificial intelligence, and statistics to facilitate automated human language understanding. Automated Text Summarization (ATS) addresses cognitive overload by transforming voluminous unstructured documents into concise, representative abstracts. Summarization techniques are fundamentally classified into two paradigms:
+\begin{enumerate}
+    \item \textbf{Extractive Summarization:} Formulates summaries by scoring and selecting verbatim subsets of existing sentences based on statistical saliency, lexical frequencies, and positional heuristics.
+    \item \textbf{Abstractive Summarization:} Employs neural language models to decode semantic representations and synthesize novel sentences through paraphrasing and contextual lexical substitution.
+\end{enumerate}
+
+Traditional statistical approaches often struggle with redundancy and lexical polysemy, while deep generative models can introduce factual inconsistency and lack architectural interpretability. To address these dual challenges, this paper presents an end-to-end NLP summarization framework that bridges statistical vector space modeling with neural sequence generation, augmented by a real-time lexical analytics engine.
+
+The primary contributions of this paper are:
+\begin{itemize}
+    \item Implementation of a complete foundational preprocessing and n-gram language extraction pipeline with length-penalized lexical scoring.
+    \item Development of a vector-space extractive engine utilizing TF-IDF sentence embeddings and document centroid cosine similarity.
+    \item Dynamic programming formulation of the Wagner-Fischer edit distance algorithm for lexical disparity benchmarking.
+    \item Deployment of an abstractive sequence-to-sequence transformer pipeline using distilled self-attention weights.
+    \item Delivery of a decoupled, asynchronous full-stack web architecture serving real-time compression telemetry.
+\end{itemize}
+
+\section{Literature Survey}
+Text summarization literature spans classical statistical methods to deep neural networks.
+
+Luhn \cite{luhn1958} established the foundational frequency-based paradigm, demonstrating that high-frequency non-common terms dictate topical salience. Baxendale \cite{baxendale1958} extended this by incorporating sentence position heuristics.
+
+Salton and Buckley \cite{salton1988} formalized the Vector Space Model (VSM) and Term Frequency-Inverse Document Frequency (TF-IDF) weighting. In this framework, sentences are modeled as vectors in high-dimensional term space, facilitating geometric similarity measurements. Gong and Liu \cite{gong2001} introduced centroid-based ranking, establishing that sentences closest to the cumulative document vector best encapsulate global thematic semantics.
+
+For string matching and morphological variation, Levenshtein \cite{levenshtein1966} formulated minimum edit distance, solved efficiently via the Wagner-Fischer dynamic programming algorithm \cite{wagner1974}.
+
+With the emergence of deep learning, Mikolov et al. \cite{mikolov2013} and Pennington et al. \cite{pennington2014} demonstrated that dense distributed embeddings capture semantic analogies. Rush et al. \cite{rush2015} introduced neural attention for abstractive sentence summarization. Vaswani et al. \cite{vaswani2017} introduced the Transformer architecture, replacing recurrent units with multi-head self-attention mechanisms. Lewis et al. \cite{lewis2020} demonstrated that pre-trained sequence-to-sequence models, such as BART, achieve state-of-the-art abstractive fluency.
+
+\section{Design and Methodology}
+The system architecture follows a modular, decoupled pipeline design comprising lexical preprocessing, extractive vector scoring, abstractive neural modeling, and web delivery.
+
+\subsection{Lexical Preprocessing and Tokenization}
+Raw text $T$ is segmented into distinct sentences $S = \{s_1, s_2, \dots, s_n\}$ using regular expression boundary heuristics accounting for punctuation lookahead:
+\begin{equation}
+S = \text{RegexSplit}\left(T, \mathcal{R}_{\text{boundary}}\right)
+\end{equation}
+where $\mathcal{R}_{\text{boundary}}$ evaluates terminal punctuation followed by capitalized alphanumeric characters. Sentences shorter than the threshold $\theta_{\text{len}} = 10$ characters are pruned. Lexical word tokens $W = \{w_1, w_2, \dots, w_m\}$ are extracted and converted to lowercase. A deterministic stop-word filter $\mathcal{F}_{\text{stop}}$ purges closed-class grammatical tokens:
+\begin{equation}
+W_{\text{filtered}} = \{w \in W \mid w \notin \mathcal{F}_{\text{stop}}\}
+\end{equation}
+
+\subsection{N-Gram Statistical Language Modeling}
+Contiguous n-gram tuples $\mathcal{N}_k$ of length $k \in \{1, 2\}$ are extracted to capture phrase collocations:
+\begin{equation}
+\mathcal{N}_k(W) = \{(w_i, \dots, w_{i+k-1}) \mid 1 \le i \le |W| - k + 1\}
+\end{equation}
+Sentence saliency under the statistical model is scored using normalized unigram frequencies $\tilde{f}(w)$ and bigram frequencies $\tilde{f}(b)$, weighted by length normalization factor $\lambda \in [0, 1]$:
+\begin{equation}
+\text{Score}_{\text{freq}}(s) = (1 - \lambda) \frac{\sum_{w \in s} \tilde{f}(w)}{|W_s|} + \lambda \frac{\sum_{b \in s} \tilde{f}(b)}{\max(1, |\mathcal{N}_2(s)|)}
+\end{equation}
+
+\subsection{TF-IDF Centroid Vector Space Model}
+Sentences are mapped into a high-dimensional term space $\mathbb{R}^{|V|}$ where vocabulary $V$ comprises unigrams and bigrams. For term $t$ in sentence $s$ within document collection $S$:
+\begin{equation}
+\text{TF-IDF}(t, s, S) = \text{TF}(t, s) \times \left( \ln \left( \frac{1 + |S|}{1 + \text{DF}(t, S)} \right) + 1 \right)
+\end{equation}
+The global document centroid vector $\vec{C} \in \mathbb{R}^{|V|}$ represents the geometric semantic center of mass:
+\begin{equation}
+\vec{C} = \frac{1}{|S|} \sum_{i=1}^{|S|} \vec{s}_i
+\end{equation}
+Each sentence vector $\vec{s}_i$ is evaluated against $\vec{C}$ using Cosine Similarity:
+\begin{equation}
+\text{Sim}(\vec{s}_i, \vec{C}) = \frac{\vec{s}_i \cdot \vec{C}}{\|\vec{s}_i\|_2 \|\vec{C}\|_2}
+\end{equation}
+Sentences with the top $K$ highest similarity scores are extracted and sorted in original chronological sequence to preserve textual cohesion.
+
+\subsection{Dynamic Programming Minimum Edit Distance}
+To quantify lexical disparity and analyze morphological variants, the Wagner-Fischer algorithm computes the Levenshtein distance between source string $X$ of length $m$ and target string $Y$ of length $n$:
+\begin{equation}
+D[i, j] = \min \begin{cases}
+D[i-1, j] + 1 & \text{(Deletion)} \\
+D[i, j-1] + 1 & \text{(Insertion)} \\
+D[i-1, j-1] + \text{cost} & \text{(Substitution)}
+\end{cases}
+\end{equation}
+where $\text{cost} = 0$ if $X[i] = Y[j]$, and $\text{cost} = 2$ otherwise. Time complexity is $\mathcal{O}(m \cdot n)$.
+
+\subsection{Neural Sequence-to-Sequence Architecture}
+Abstractive summarization employs DistilBART-CNN-12-6, a 12-layer distilled variant of BART. The bidirectional encoder maps input tokens $X = (x_1, \dots, x_N)$ to continuous representations $Z = (z_1, \dots, z_N)$. The autoregressive decoder generates output summary tokens $Y = (y_1, \dots, y_M)$ maximizing conditional log-likelihood:
+\begin{equation}
+P(Y \mid X) = \prod_{t=1}^{M} P(y_t \mid y_{<t}, Z)
+\end{equation}
+
+\subsection{System Architecture and Web Deployment}
+The framework is realized via a lightweight Flask REST API coupled to an asynchronous single-page web interface. The backend encapsulates modular facades (\texttt{TextSummarizer}, \texttt{preprocessing}, \texttt{helpers}) serving endpoints \texttt{/api/summarize}, \texttt{/api/analyze}, \texttt{/api/sample}, and \texttt{/api/edit-distance}.
+
+\section{Results and Discussion}
+The system was evaluated using standard NLP corpus text containing 319 words, 18 sentences, and 2,584 characters.
+
+\subsection{Quantitative Reduction Analysis}
+Table \ref{tab:results} summarizes the performance metrics comparing the source document with the synthesized extractive summary.
+
+\begin{table}[htbp]
+\caption{Quantitative Compression Evaluation}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Metric} & \textbf{Source Corpus} & \textbf{Summary Output} & \textbf{Reduction} \\
+\midrule
+Word Count & 319 words & 63 words & 80.25\% \\
+Sentence Count & 18 sentences & 3 sentences & 83.33\% \\
+Character Count & 2,584 chars & 524 chars & 79.72\% \\
+Est. Reading Time & 95.7 sec & 18.9 sec & 80.25\% \\
+Compression Ratio & 1.0000 & 0.1975 & --- \\
+\bottomrule
+\end{tabular}
+\label{tab:results}
+\end{center}
+\end{table}
+
+\subsection{Model Comparative Analysis}
+The TF-IDF Centroid Vector model extracted the three most topologically representative sentences:
+\begin{quote}
+\textit{``Combining computational linguistics, statistical modeling, and deep learning algorithms, NLP enables machines to process text and speech data effectively... Techniques such as Term Frequency-Inverse Document Frequency (TF-IDF) quantify lexical significance across document corpora... Summarization paradigms are broadly categorized into extractive and abstractive strategies.''}
+\end{quote}
+The extracted sentences successfully cover the introductory definition, statistical mechanics, and summarization paradigms, demonstrating high semantic recall without introducing hallucinated artifacts.
+
+\subsection{Lexical Distribution and Edit Distance Evaluation}
+The diagnostic engine extracted top unigrams (\textit{nlp}, \textit{text}, \textit{summarization}, \textit{statistical}, \textit{models}) and coherent bigrams (\textit{``natural language''}, \textit{``machine learning''}, \textit{``vector space''}). Dynamic programming edit distance verification confirmed $D(\text{``execution''}, \text{``intention''}) = 8$ and $D(\text{``summarization''}, \text{``summarize''}) = 7$ operations, validating algorithmic exactness.
+
+\section{Conclusion}
+This paper presented an integrated NLP text summarization framework combining foundational lexical processing, TF-IDF centroid vector space modeling, dynamic programming edit distance metrics, and neural sequence-to-sequence transformers. Experimental validation confirmed an $80.25\%$ reduction in textual volume while preserving salient information and structural coherence, reducing user reading overhead by over 76 seconds per document. Future work will explore cross-lingual document summarization, coreference graph resolution, and low-rank adapter fine-tuning for edge device deployment.
+
+\begin{thebibliography}{00}
+\bibitem{luhn1958} H. P. Luhn, ``The automatic creation of literature abstracts,'' \textit{IBM Journal of Research and Development}, vol. 2, no. 2, pp. 159--165, 1958.
+\bibitem{baxendale1958} P. B. Baxendale, ``Machine-made index for technical literature---an experiment,'' \textit{IBM Journal of Research and Development}, vol. 2, no. 4, pp. 354--361, 1958.
+\bibitem{salton1988} G. Salton and C. Buckley, ``Term-weighting approaches in automatic text retrieval,'' \textit{Information Processing \& Management}, vol. 24, no. 5, pp. 513--523, 1988.
+\bibitem{gong2001} Y. Gong and X. Liu, ``Generic text summarization using relevance measure and latent semantic analysis,'' in \textit{Proc. 24th ACM SIGIR Conf.}, 2001, pp. 19--25.
+\bibitem{levenshtein1966} V. I. Levenshtein, ``Binary codes capable of correcting deletions, insertions, and reversals,'' \textit{Soviet Physics Doklady}, vol. 10, no. 8, pp. 707--710, 1966.
+\bibitem{wagner1974} R. A. Wagner and M. J. Fischer, ``The string-to-string correction problem,'' \textit{Journal of the ACM}, vol. 21, no. 1, pp. 168--173, 1974.
+\bibitem{mikolov2013} T. Mikolov, K. Chen, G. Corrado, and J. Dean, ``Efficient estimation of word representations in vector space,'' \textit{arXiv preprint arXiv:1301.3781}, 2013.
+\bibitem{pennington2014} J. Pennington, R. Socher, and C. D. Manning, ``GloVe: Global vectors for word representation,'' in \textit{Proc. EMNLP}, 2014, pp. 1532--1543.
+\bibitem{rush2015} A. M. Rush, S. Chopra, and J. Weston, ``A neural attention model for abstractive sentence summarization,'' in \textit{Proc. EMNLP}, 2015, pp. 379--389.
+\bibitem{vaswani2017} A. Vaswani et al., ``Attention is all you need,'' in \textit{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 30, 2017, pp. 5998--6008.
+\bibitem{lewis2020} M. Lewis et al., ``BART: Denoising sequence-to-sequence pre-training for natural language generation, translation, and comprehension,'' in \textit{Proc. ACL}, 2020, pp. 7871--7880.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Summarization Studio &bull; Intelligent Lexical Engine</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+</head>
+<body>
+
+    <!-- Header Navigation with Live Clock -->
+    <header class="header">
+        <div class="header-container">
+            <div class="brand-meta">
+                <span class="brand-title">NLP Studio / Summarization</span>
+                <span class="brand-edition">Enterprise Edition</span>
+            </div>
+            <div class="live-clock-wrapper">
+                <span class="status-pulse"></span>
+                <span id="live-clock">--:--:-- UTC</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Orbital Hero Section: Mila Stone Signature Orbit Visualizer -->
+    <section class="hero-orbit-section">
+        <div class="hero-subtitle">Interactive Algorithmic Orbit</div>
+        <h1 class="hero-heading">Where Every NLP Model Orbits Around The Core Synthesizer</h1>
+
+        <!-- Orbit Stage -->
+        <div class="orbit-stage">
+            <!-- Rotating Dashed Orbit Ring -->
+            <div class="orbit-ring"></div>
+
+            <!-- Central Hero Node -->
+            <div class="center-core">
+                <span>✦</span>
+                <span>Core Engine</span>
+            </div>
+
+            <!-- Orbiting Model Nodes (Hover brings into focus, blurs others back) -->
+            <div id="node-tfidf" class="orbit-node node-pos-1 active-model" title="Click to activate TF-IDF Centroid Model" data-model="TF-IDF Centroid Vector Space Model">
+                <span class="node-icon">📐</span>
+                <span class="node-label">TF-IDF Vector</span>
+            </div>
+
+            <div id="node-freq" class="orbit-node node-pos-2" title="Click to activate Frequency & N-Gram Model" data-model="Statistical Frequency & N-Gram Model">
+                <span class="node-icon">📊</span>
+                <span class="node-label">N-Gram Freq</span>
+            </div>
+
+            <div id="node-transformer" class="orbit-node node-pos-3" title="Click to activate Neural Transformer Seq2Seq" data-model="Neural Transformer Seq2Seq Model">
+                <span class="node-icon">🧠</span>
+                <span class="node-label">Transformer</span>
+            </div>
+
+            <div id="node-med" class="orbit-node node-pos-4" title="Inspect Dynamic Programming Edit Distance" data-scroll="workbench-section">
+                <span class="node-icon">⚡</span>
+                <span class="node-label">Edit Distance</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Studio Workspace -->
+    <main class="studio-container">
+
+        <div class="workspace-grid">
+
+            <!-- Left Editorial Panel: Source Document -->
+            <section class="editorial-card">
+                <div class="card-topbar">
+                    <h2 class="card-title">
+                        <span>01 /</span> Source Corpus
+                    </h2>
+                    <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">Unstructured Text Stream</span>
+                </div>
+
+                <textarea 
+                    id="source-text" 
+                    class="editorial-textarea" 
+                    placeholder="Input, paste text, or load the academic reference corpus below..."></textarea>
+
+                <div class="editorial-metrics">
+                    <div class="metric-cell">
+                        <div class="metric-caption">Words</div>
+                        <div id="src-word-count" class="metric-digit">0</div>
+                    </div>
+                    <div class="metric-cell">
+                        <div class="metric-caption">Sentences</div>
+                        <div id="src-sent-count" class="metric-digit">0</div>
+                    </div>
+                    <div class="metric-cell">
+                        <div class="metric-caption">Characters</div>
+                        <div id="src-char-count" class="metric-digit">0</div>
+                    </div>
+                    <div class="metric-cell">
+                        <div class="metric-caption">Read Time</div>
+                        <div id="src-read-time" class="metric-digit cyan">0s</div>
+                    </div>
+                </div>
+
+                <div class="action-row">
+                    <button id="btn-generate" class="btn-editorial primary" style="flex: 1.5;">
+                        ⚡ Synthesize Summary
+                    </button>
+                    <button id="btn-load-sample" class="btn-editorial secondary" style="flex: 1;">
+                        📄 Load Sample Text
+                    </button>
+                    <button id="btn-clear" class="btn-editorial muted">
+                        Clear
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Editorial Panel: Synthesized Summary -->
+            <section class="editorial-card">
+                <div class="card-topbar">
+                    <h2 class="card-title">
+                        <span>02 /</span> Synthesized Essence
+                    </h2>
+                    <span id="active-model-tag" class="badge-tag" style="color: var(--accent-cyan); border-color: rgba(56, 189, 248, 0.3);">
+                        TF-IDF Centroid Vector Space Model
+                    </span>
+                </div>
+
+                <!-- Controls & Length Slider -->
+                <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+                    <div>
+                        <label style="font-size: 0.7rem; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase;">Active Paradigm</label>
+                        <select id="algorithm-select" style="width: 100%; background: #090b10; border: 1px solid var(--border-subtle); border-radius: 6px; padding: 0.55rem; color: var(--text-primary); font-size: 0.85rem; margin-top: 0.3rem;">
+                            <option value="TF-IDF Centroid Vector Space Model" selected>TF-IDF Centroid Vector Space Model</option>
+                            <option value="Statistical Frequency & N-Gram Model">Statistical Frequency & N-Gram Model</option>
+                            <option value="Neural Transformer Seq2Seq Model">Neural Transformer Seq2Seq Model</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.7rem; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase;">
+                            <span>Target Sentences</span>
+                            <span id="slider-val-display" style="color: var(--accent-cyan); font-weight: 700;">3</span>
+                        </div>
+                        <input id="sentence-slider" type="range" min="2" max="8" value="3" step="1" style="width: 100%; margin-top: 0.75rem; accent-color: var(--accent-cyan);">
+                    </div>
+                </div>
+
+                <!-- Summary Output Box -->
+                <div id="summary-output" class="output-display-box">
+                    <div class="placeholder-text">Synthesized essence will formulate here...</div>
+                </div>
+
+                <!-- Compression Analytics -->
+                <div class="editorial-metrics">
+                    <div class="metric-cell">
+                        <div class="metric-caption">Summary Words</div>
+                        <div id="res-words" class="metric-digit cyan">-</div>
+                    </div>
+                    <div class="metric-cell">
+                        <div class="metric-caption">Compression Ratio</div>
+                        <div id="res-ratio" class="metric-digit">-</div>
+                    </div>
+                    <div class="metric-cell">
+                        <div class="metric-caption">Information Reduction</div>
+                        <div id="res-reduction" class="metric-digit emerald">-</div>
+                    </div>
+                    <div class="metric-cell" style="display: flex; gap: 0.4rem; align-items: center; justify-content: center; padding: 0.4rem;">
+                        <button id="btn-copy" class="btn-editorial secondary" style="padding: 0.4rem 0.6rem; font-size: 0.75rem;" disabled>
+                            Copy
+                        </button>
+                        <button id="btn-download" class="btn-editorial primary" style="padding: 0.4rem 0.6rem; font-size: 0.75rem;" disabled>
+                            Export
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Algorithmic Analytics Workbench Section -->
+        <section id="workbench-section" class="workbench-container">
+            <div class="card-topbar" style="margin-bottom: 1.5rem;">
+                <h2 class="card-title">
+                    <span>03 /</span> Lexical & Algorithmic Diagnostics
+                </h2>
+                <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted);">Mathematical Inspector</span>
+            </div>
+
+            <!-- Tabs -->
+            <div class="editorial-tabs">
+                <button class="tab-link active" data-tab="tab-ngrams">Tokenization & N-Gram Distribution</button>
+                <button class="tab-link" data-tab="tab-distance">Minimum Edit Distance Analysis</button>
+                <button class="tab-link" data-tab="tab-vectors">Sentence Salience & Vector Space</button>
+            </div>
+
+            <!-- Tab 1: N-Grams -->
+            <div id="tab-ngrams" class="tab-panel active">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div>
+                        <h4 style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.75rem;">Top Informative Unigrams</h4>
+                        <table class="editorial-table">
+                            <thead>
+                                <tr>
+                                    <th>Lexical Unit</th>
+                                    <th>Observed Count</th>
+                                </tr>
+                            </thead>
+                            <tbody id="unigram-tbody">
+                                <tr>
+                                    <td colspan="2" style="color: var(--text-muted); text-align: center; padding: 1.5rem;">Load or enter text to examine unigrams.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.75rem;">Contiguous Bigram Associations</h4>
+                        <div id="bigrams-container" style="background: #090b10; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 1rem; min-height: 180px;">
+                            <span style="color: var(--text-muted); font-size: 0.85rem;">Input text above to extract bigram structures.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Edit Distance -->
+            <div id="tab-distance" class="tab-panel">
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+                    Wagner-Fischer Dynamic Programming algorithm for minimum edit distance calculation.
+                    Standard cost model: Insertion = 1, Deletion = 1, Substitution = 2.
+                </p>
+                <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 1rem; align-items: end; margin-bottom: 1.25rem;">
+                    <div>
+                        <label style="font-size: 0.7rem; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase;">Source Term</label>
+                        <input id="med-source" type="text" style="width: 100%; background: #090b10; border: 1px solid var(--border-subtle); border-radius: 6px; padding: 0.65rem; color: var(--text-primary); margin-top: 0.3rem;" value="summarization">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.7rem; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase;">Target Term</label>
+                        <input id="med-target" type="text" style="width: 100%; background: #090b10; border: 1px solid var(--border-subtle); border-radius: 6px; padding: 0.65rem; color: var(--text-primary); margin-top: 0.3rem;" value="summarize">
+                    </div>
+                    <button id="btn-med-calc" class="btn-editorial secondary" style="padding: 0.65rem 1.25rem;">
+                        ⚡ Calculate
+                    </button>
+                </div>
+                <div id="med-result"></div>
+            </div>
+
+            <!-- Tab 3: Vectors -->
+            <div id="tab-vectors" class="tab-panel">
+                <h4 style="font-size: 0.75rem; font-family: var(--font-mono); color: var(--text-muted); text-transform: uppercase; margin-bottom: 0.75rem;">Segmented Sentence Vectors</h4>
+                <div id="sentences-container" style="background: #090b10; border: 1px solid var(--border-subtle); border-radius: 8px; padding: 1.25rem; font-size: 0.9rem;">
+                    <span style="color: var(--text-muted);">Input source text to visualize sentence segmentation and vector spaces.</span>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Editorial Minimalist Footer -->
+    <footer class="editorial-footer">
+        Text Summarization Studio &bull; Intelligent Lexical Analytics Engine &bull; All Rights Reserved
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
